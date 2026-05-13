@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — StudyMind</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e8b84b'/><text y='.9em' font-size='70' x='15'>S</text></svg>" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ─── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i data-lucide="brain"></i></div>
+      <span class="logo-text">StudyMind</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+
+      <a href="dashboard.html" class="nav-item active">
+        <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+        Dashboard
+      </a>
+      <a href="upload.html" class="nav-item">
+        <span class="nav-icon"><i data-lucide="upload"></i></span>
+        Upload
+      </a>
+      <a href="quiz.html" class="nav-item">
+        <span class="nav-icon"><i data-lucide="brain"></i></span>
+        Quiz
+      </a>
+      <a href="flashcards.html" class="nav-item">
+        <span class="nav-icon"><i data-lucide="layers"></i></span>
+        Flashcards
+      </a>
+      <a href="results.html" class="nav-item">
+        <span class="nav-icon"><i data-lucide="bar-chart-2"></i></span>
+        Results
+      </a>
+      <a href="profile.html" class="nav-item">
+        <span class="nav-icon"><i data-lucide="user"></i></span>
+        Profile
+      </a>
+
+      <a href="#" class="nav-item" onclick="apiLogout().catch(()=>{}).finally(()=>{ localStorage.clear(); window.location.href='login.html'; }); return false;">
+        <span class="nav-icon"><i data-lucide="log-out"></i></span>
+        Logout
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="profile.html" class="user-profile">
+        <div class="user-avatar sidebar-avatar"></div>
+        <div class="user-info">
+          <div class="user-name sidebar-username"></div>
+          <div class="user-role sidebar-email">Free Plan</div>
+        </div>
+        <span class="user-menu-icon"><i data-lucide="more-horizontal"></i></span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ─── Main ─────────────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+        <div>
+          <div class="topbar-title">Dashboard</div>
+          <div class="breadcrumb">
+            <span>StudyMind</span>
+            <span class="sep">/</span>
+            <span class="current">Dashboard</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="profile.html" class="topbar-user">
+          <div class="user-avatar topbar-avatar" style="width:28px;height:28px;font-size:0.72rem;"></div>
+          <span class="topbar-username" style="font-size:0.85rem;font-weight:600;"></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1></h1>
+        <p>Here's an overview of your study activity.</p>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="dashboard-grid">
+
+        <!-- Recent Uploads Table -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Recent Uploads</span>
+            <a href="upload.html" class="card-action">+ Upload New</a>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Subject</th>
+                  <th>Questions</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Quick Actions</span>
+            </div>
+            <div class="card-body">
+              <div class="quick-actions">
+                <a href="upload.html" class="quick-action-btn">
+                  <span class="qa-icon"><i data-lucide="upload"></i></span>
+                  Upload PDF
+                </a>
+                <a href="quiz.html" class="quick-action-btn">
+                  <span class="qa-icon"><i data-lucide="target"></i></span>
+                  Start Quiz
+                </a>
+                <a href="flashcards.html" class="quick-action-btn">
+                  <span class="qa-icon"><i data-lucide="layers"></i></span>
+                  Flashcards
+                </a>
+                <a href="results.html" class="quick-action-btn">
+                  <span class="qa-icon"><i data-lucide="bar-chart-2"></i></span>
+                  View Results
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Scores -->
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Recent Scores</span>
+              <a href="results.html" class="card-action">View all</a>
+            </div>
+            <div class="card-body" style="padding-top:8px;">
+              <div class="score-list">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards — StudyMind</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e8b84b'/><text y='.9em' font-size='70' x='15'>S</text></svg>" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    .fc-main {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .fc-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .fc-status-counts {
+      display: flex;
+      gap: 16px;
+    }
+
+    .fc-status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .fc-status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .fc-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .fc-know-btns {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .btn-know {
+      flex: 1;
+      max-width: 180px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1.5px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-know-yes {
+      background: var(--success-bg);
+      border-color: rgba(16,185,129,0.4);
+      color: var(--success);
+    }
+    .btn-know-yes:hover { background: rgba(16,185,129,0.2); transform: translateY(-2px); }
+
+    .btn-know-no {
+      background: var(--error-bg);
+      border-color: rgba(239,68,68,0.4);
+      color: var(--error);
+    }
+    .btn-know-no:hover { background: rgba(239,68,68,0.2); transform: translateY(-2px); }
+
+    .fc-mini-progress {
+      margin: 20px 0;
+    }
+
+    .fc-mini-progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .deck-complete {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      min-height: 400px;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+
+    .complete-icon {
+      animation: bounce 1.2s ease infinite;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .fc-keyboard-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    kbd {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-family: var(--font-sans);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ─── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i data-lucide="brain"></i></div>
+      <span class="logo-text">StudyMind</span>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>Dashboard</a>
+      <a href="upload.html" class="nav-item"><span class="nav-icon"><i data-lucide="upload"></i></span>Upload</a>
+      <a href="quiz.html" class="nav-item"><span class="nav-icon"><i data-lucide="brain"></i></span>Quiz</a>
+      <a href="flashcards.html" class="nav-item active"><span class="nav-icon"><i data-lucide="layers"></i></span>Flashcards</a>
+      <a href="results.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2"></i></span>Results</a>
+      <a href="profile.html" class="nav-item"><span class="nav-icon"><i data-lucide="user"></i></span>Profile</a>
+      <a href="#" class="nav-item" onclick="apiLogout().catch(()=>{}).finally(()=>{ localStorage.clear(); window.location.href='login.html'; }); return false;"><span class="nav-icon"><i data-lucide="log-out"></i></span>Logout</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="profile.html" class="user-profile">
+        <div class="user-avatar sidebar-avatar"></div>
+        <div class="user-info">
+          <div class="user-name sidebar-username"></div>
+          <div class="user-role sidebar-email">Free Plan</div>
+        </div>
+        <span class="user-menu-icon"><i data-lucide="more-horizontal"></i></span>
+      </a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ─── Main ─────────────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+        <div>
+          <div class="topbar-title">Flashcards</div>
+          <div class="breadcrumb">
+            <span>StudyMind</span><span class="sep">/</span><span class="current">Flashcards</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="profile.html" class="topbar-user">
+          <div class="user-avatar topbar-avatar" style="width:28px;height:28px;font-size:0.72rem;"></div>
+          <span class="topbar-username" style="font-size:0.85rem;font-weight:600;"></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <h1>Flashcards</h1>
+        <p>Flip through your cards, mark what you know, and let spaced repetition do the rest.</p>
+      </div>
+
+
+      <div class="fc-main">
+
+        <!-- Active Deck View -->
+        <div id="deckView">
+          <!-- Mini progress -->
+          <div class="fc-mini-progress">
+            <div class="fc-mini-progress-labels">
+              <span id="deckProgress">Card 1 of 10</span>
+              <span id="deckPct">10%</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="deckProgressBar" style="width:10%;"></div>
+            </div>
+          </div>
+
+          <!-- Status row -->
+          <div class="fc-status-row">
+            <div class="fc-status-counts">
+              <div class="fc-status-item">
+                <div class="fc-status-dot" style="background:var(--success);"></div>
+                <span id="knownCount">0 known</span>
+              </div>
+              <div class="fc-status-item">
+                <div class="fc-status-dot" style="background:var(--error);"></div>
+                <span id="unknownCount">0 learning</span>
+              </div>
+              <div class="fc-status-item">
+                <div class="fc-status-dot" style="background:var(--border);"></div>
+                <span id="unseenCount">10 unseen</span>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="shuffleDeck()">
+              <i data-lucide="shuffle"></i> Shuffle
+            </button>
+          </div>
+
+          <!-- 3D Flashcard -->
+          <div class="flashcard-scene" id="flashcardScene">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+              <div class="card-face card-face-front">
+                <div class="card-face-label">Question</div>
+                <div class="card-face-text" id="frontText">Loading...</div>
+                <div class="card-face-hint">
+                  <span>Click to reveal answer</span>
+                </div>
+              </div>
+              <div class="card-face card-face-back">
+                <div class="card-face-label">Answer</div>
+                <div class="card-face-text" id="backText">Loading...</div>
+                <div class="card-face-hint" style="color:var(--success);">
+                  <span>Tap again to go back</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="fc-hint">
+            <span>Click card to flip</span>
+          </p>
+
+          <!-- Know / Don't Know -->
+          <div class="fc-know-btns" id="knowBtns" style="display:none;">
+            <button class="btn-know btn-know-no" onclick="markCard(false)">
+              <i data-lucide="x-circle"></i> Still Learning
+            </button>
+            <button class="btn-know btn-know-yes" onclick="markCard(true)">
+              <i data-lucide="check-circle"></i> I Know This
+            </button>
+          </div>
+
+          <!-- Navigation controls -->
+          <div class="flashcard-controls">
+            <button class="btn btn-secondary" id="prevBtn" onclick="prevCard()" disabled>
+              <i data-lucide="arrow-left"></i> Prev
+            </button>
+            <div class="flashcard-counter">
+              <strong id="cardCurrentNum">1</strong> / <span id="cardTotalNum">10</span>
+            </div>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextCard()">
+              Next <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- Keyboard hints -->
+          <div class="fc-keyboard-hint">
+            <div class="kbd-hint"><kbd>Space</kbd> Flip card</div>
+            <div class="kbd-hint"><kbd>&#8592;</kbd> Previous</div>
+            <div class="kbd-hint"><kbd>&#8594;</kbd> Next</div>
+            <div class="kbd-hint"><kbd>1</kbd> Don't know</div>
+            <div class="kbd-hint"><kbd>2</kbd> Know it</div>
+          </div>
+        </div>
+
+        <!-- Complete Screen -->
+        <div class="deck-complete" id="deckComplete">
+          <div class="complete-icon"><i data-lucide="award" style="width:48px;height:48px;color:var(--accent);"></i></div>
+          <h2 style="margin:16px 0 8px;">Deck Complete!</h2>
+          <p style="margin-bottom:28px;">You've gone through all <strong id="totalCards">10</strong> cards.</p>
+
+          <div style="display:flex;justify-content:center;gap:32px;margin-bottom:32px;">
+            <div style="text-align:center;">
+              <div style="font-size:2rem;font-weight:700;color:var(--success);" id="finalKnown">0</div>
+              <div style="font-size:0.82rem;color:var(--text-muted);">Known</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:2rem;font-weight:700;color:var(--error);" id="finalUnknown">0</div>
+              <div style="font-size:0.82rem;color:var(--text-muted);">Still Learning</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-lg" onclick="restartDeck()">
+              Start Over
+            </button>
+            <a href="quiz.html" class="btn btn-ghost">Take a Quiz</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/flashcards.js"></script>
+</body>
+</html>

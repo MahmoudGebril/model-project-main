@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudyMind — AI-Powered Exam Preparation</title>
+    <meta
+      name="description"
+      content="Upload your notes, let AI generate quizzes and flashcards, and ace your exams with personalized study sessions."
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e8b84b'/><text y='.9em' font-size='70' x='15'>S</text></svg>"
+    />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <!-- ─── Navbar ─────────────────────────────────────────────────── -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-icon"><i data-lucide="brain"></i></div>
+          StudyMind
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How it Works</a></li>
+        </ul>
+
+        <div class="nav-cta">
+          <a href="pages/login.html" class="btn btn-secondary btn-sm">Log In</a>
+          <a href="pages/register.html" class="btn btn-primary btn-sm"
+            >Get Started Free</a
+          >
+        </div>
+
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="mobile-nav" id="mobileNav">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it Works</a>
+      <a href="pages/login.html">Log In</a>
+      <a
+        href="pages/register.html"
+        style="color: var(--accent); font-weight: 600"
+        >Get Started Free</a
+      >
+    </div>
+
+    <!-- ─── Hero ───────────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-badge">
+            <span>New</span>
+            AI-Powered Study Engine v2.0
+          </div>
+
+          <h1 class="animate-fade-up">
+            Study Smarter,<br />
+            Score <em>Higher</em>
+          </h1>
+
+          <p class="hero-desc animate-fade-up delay-1">
+            Upload your lecture notes or textbooks and let StudyMind's AI
+            instantly generate personalized quizzes, flashcards, and study
+            guides tailored to your material.
+          </p>
+
+          <div class="hero-actions animate-fade-up delay-2">
+            <a href="pages/register.html" class="btn btn-primary btn-lg">
+              Start Studying Free
+              <i data-lucide="arrow-right"></i>
+            </a>
+            <a href="pages/dashboard.html" class="btn btn-secondary btn-lg"
+              >View Demo</a
+            >
+          </div>
+        </div>
+
+        <div class="hero-visual animate-fade-up delay-2">
+          <div class="hero-card-main">
+            <div class="card-header-row">
+              <div class="card-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="card-title-sm">Quiz · Biology 101</span>
+            </div>
+
+            <p class="quiz-question-preview">
+              Which organelle is responsible for producing ATP through cellular
+              respiration?
+            </p>
+
+            <div class="quiz-options-preview">
+              <div class="quiz-opt">A. Nucleus</div>
+              <div class="quiz-opt correct">B. Mitochondria</div>
+              <div class="quiz-opt selected">C. Ribosome</div>
+              <div class="quiz-opt">D. Vacuole</div>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 10px;
+              "
+            >
+              <span style="font-size: 0.78rem; color: var(--text-muted)"
+                >Question 7 of 12</span
+              >
+              <span style="font-size: 0.78rem; color: var(--success)"
+                >Score: 6/6</span
+              >
+            </div>
+            <div class="progress-mini">
+              <div class="progress-mini-bar"></div>
+            </div>
+          </div>
+
+          <div class="hero-card-float score">
+            <div class="score-circle-sm">
+              <span>92%</span>
+            </div>
+            <div class="float-label">
+              <strong>Top Score</strong>
+              Organic Chemistry
+            </div>
+          </div>
+
+          <div class="hero-card-float upload">
+            <div class="upload-icon-sm"><i data-lucide="file"></i></div>
+            <div class="float-label">
+              <strong>lecture_notes.pdf</strong>
+              42 questions generated
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Features ───────────────────────────────────────────────── -->
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">Features</div>
+          <h2>
+            Everything you need to
+            <em style="font-style: italic; color: var(--accent)">ace</em> your
+            exams
+          </h2>
+          <p>
+            From PDF upload to final grade — StudyMind handles your entire study
+            workflow with cutting-edge AI.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card animate-fade-up">
+            <div class="feature-icon"><i data-lucide="brain"></i></div>
+            <h3>AI Quiz Generation</h3>
+            <p>
+              Upload any PDF, Word doc, or text and our AI instantly creates
+              relevant multiple-choice, true/false, and short-answer questions.
+            </p>
+          </div>
+
+          <div class="feature-card animate-fade-up delay-1">
+            <div class="feature-icon"><i data-lucide="layers"></i></div>
+            <h3>Smart Flashcards</h3>
+            <p>
+              Automatically extract key concepts and definitions into
+              interactive flashcards with spaced repetition scheduling.
+            </p>
+          </div>
+
+          <div class="feature-card animate-fade-up delay-2">
+            <div class="feature-icon"><i data-lucide="bar-chart-2"></i></div>
+            <h3>Performance Analytics</h3>
+            <p>
+              Track scores over time, identify weak areas, and get personalized
+              recommendations to focus your study sessions.
+            </p>
+          </div>
+
+          <div class="feature-card animate-fade-up delay-1">
+            <div class="feature-icon"><i data-lucide="clock"></i></div>
+            <h3>Timed Practice Mode</h3>
+            <p>
+              Simulate real exam conditions with configurable timers, pressure
+              mode, and instant feedback on each answer.
+            </p>
+          </div>
+
+          <div class="feature-card animate-fade-up delay-2">
+            <div class="feature-icon"><i data-lucide="target"></i></div>
+            <h3>Adaptive Difficulty</h3>
+            <p>
+              Questions adapt to your performance. Struggle with a topic? Get
+              more practice. Master it? Move on to harder material.
+            </p>
+          </div>
+
+          <div class="feature-card animate-fade-up delay-3">
+            <div class="feature-icon"><i data-lucide="smartphone"></i></div>
+            <h3>Study Anywhere</h3>
+            <p>
+              Fully responsive across desktop, tablet, and mobile. Your study
+              progress syncs seamlessly across all devices.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── How It Works ───────────────────────────────────────────── -->
+    <section class="how-it-works" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">How It Works</div>
+          <h2>
+            From upload to exam-ready in
+            <em style="font-style: italic; color: var(--accent)">minutes</em>
+          </h2>
+          <p>
+            Four simple steps to transform your study materials into a complete,
+            personalized exam prep system.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step animate-fade-up">
+            <div class="step-number">01</div>
+            <h3>Upload Your Material</h3>
+            <p>
+              Drag and drop your PDF notes, textbook chapters, or paste text
+              directly into StudyMind.
+            </p>
+          </div>
+
+          <div class="step animate-fade-up delay-1">
+            <div class="step-number">02</div>
+            <h3>AI Processes Content</h3>
+            <p>
+              Our AI reads your material, extracts key concepts, and generates a
+              comprehensive question bank in seconds.
+            </p>
+          </div>
+
+          <div class="step animate-fade-up delay-2">
+            <div class="step-number">03</div>
+            <h3>Study &amp; Practice</h3>
+            <p>
+              Take quizzes, flip through flashcards, and review detailed
+              explanations for every question.
+            </p>
+          </div>
+
+          <div class="step animate-fade-up delay-3">
+            <div class="step-number">04</div>
+            <h3>Track Your Progress</h3>
+            <p>
+              Review scores, monitor improvement, and let the system guide you
+              to where you need the most practice.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CTA ────────────────────────────────────────────────────── -->
+    <section class="cta-banner">
+      <div class="container">
+        <div class="cta-inner">
+          <div class="section-label" style="margin: 0 auto 20px">
+            Start Today
+          </div>
+          <h2>
+            Ready to transform your
+            <em style="font-style: italic; color: var(--accent)"
+              >study game?</em
+            >
+          </h2>
+          <p>
+            Upload your first document and get a complete quiz and flashcard set
+            in under a minute. No account needed to try it.
+          </p>
+          <div class="cta-actions">
+            <a href="pages/register.html" class="btn btn-primary btn-lg">
+              Start for Free
+              <i data-lucide="arrow-right"></i>
+            </a>
+            <a href="pages/login.html" class="btn btn-secondary btn-lg"
+              >Log In</a
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Footer ─────────────────────────────────────────────────── -->
+    <footer>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <div class="logo-icon"><i data-lucide="brain"></i></div>
+            StudyMind
+          </a>
+          <p>
+            AI-powered exam preparation that adapts to your learning style and
+            helps you achieve your academic goals.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 StudyMind. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>

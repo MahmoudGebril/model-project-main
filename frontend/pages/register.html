@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — StudyMind</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e8b84b'/><text y='.9em' font-size='70' x='15'>S</text></svg>" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 80% 20%, rgba(232,184,75,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 20% 80%, rgba(99,102,241,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .auth-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 44px 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 20%; right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .auth-header { text-align: center; margin-bottom: 32px; }
+    .auth-header h1 { font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+    .auth-header p  { font-size: 0.88rem; }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      outline: none;
+      transition: var(--transition);
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow-sm);
+    }
+    .form-input.error { border-color: var(--error); }
+    .form-input.success { border-color: var(--success); }
+
+    .password-field { position: relative; }
+    .password-toggle {
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 2px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+    }
+    .password-toggle:hover { color: var(--text-secondary); }
+    .password-toggle svg.lucide { width: 16px; height: 16px; }
+
+    .password-strength {
+      margin-top: 8px;
+    }
+
+    .strength-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .strength-seg {
+      height: 3px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+      transition: var(--transition);
+    }
+    .strength-seg.active.weak   { background: var(--error); }
+    .strength-seg.active.fair   { background: var(--warning); }
+    .strength-seg.active.good   { background: var(--accent); }
+    .strength-seg.active.strong { background: var(--success); }
+
+    .strength-label { font-size: 0.74rem; color: var(--text-muted); }
+
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .terms-row input[type="checkbox"] {
+      width: 15px; height: 15px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .terms-row label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .terms-row label a { color: var(--accent); font-weight: 600; }
+
+    .btn-auth {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: #07090f;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .btn-auth:hover {
+      background: var(--accent-light);
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(232,184,75,0.3);
+    }
+    .btn-auth:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+
+    .btn-oauth {
+      width: 100%;
+      padding: 11px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-oauth:hover { border-color: var(--accent); color: var(--text-primary); }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .auth-footer a { color: var(--accent); font-weight: 600; }
+
+    .field-error {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--error);
+      margin-top: 5px;
+    }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(7,9,15,0.3);
+      border-top-color: #07090f;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 32px 24px; }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-bg"></div>
+  <div class="auth-grid"></div>
+
+  <div class="auth-card">
+    <a href="../index.html" class="auth-logo">
+      <div class="logo-icon" style="width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i data-lucide="brain" style="width:18px;height:18px;color:#07090f;"></i></div>
+      StudyMind
+    </a>
+
+    <div class="auth-header">
+      <h1>Create your account</h1>
+      <p>Start studying smarter in 60 seconds. Free forever.</p>
+    </div>
+
+    <form id="registerForm" novalidate>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="firstName">First Name</label>
+          <input type="text" id="firstName" class="form-input" placeholder="Alex" required />
+          <span class="field-error" id="firstNameErr">Required</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lastName">Last Name</label>
+          <input type="text" id="lastName" class="form-input" placeholder="Johnson" required />
+          <span class="field-error" id="lastNameErr">Required</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" class="form-input" placeholder="you@university.edu" autocomplete="email" required />
+        <span class="field-error" id="emailErr">Enter a valid email</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="password-field">
+          <input type="password" id="password" class="form-input" placeholder="Min. 8 characters" autocomplete="new-password" required />
+          <button type="button" class="password-toggle" id="togglePass"><i data-lucide="eye"></i></button>
+        </div>
+        <div class="password-strength" id="strengthWrap" style="display:none;">
+          <div class="strength-bar">
+            <div class="strength-seg" id="seg1"></div>
+            <div class="strength-seg" id="seg2"></div>
+            <div class="strength-seg" id="seg3"></div>
+            <div class="strength-seg" id="seg4"></div>
+          </div>
+          <span class="strength-label" id="strengthLabel"></span>
+        </div>
+        <span class="field-error" id="passErr">Min. 8 characters required</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirmPassword">Confirm Password</label>
+        <div class="password-field">
+          <input type="password" id="confirmPassword" class="form-input" placeholder="Repeat your password" autocomplete="new-password" required />
+          <button type="button" class="password-toggle" id="toggleConfirm"><i data-lucide="eye"></i></button>
+        </div>
+        <span class="field-error" id="confirmErr">Passwords do not match</span>
+      </div>
+
+      <div class="terms-row">
+        <input type="checkbox" id="terms" required />
+        <label for="terms">
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-auth" id="submitBtn">
+        <span id="btnText">Create Account</span>
+        <span id="btnSpinner" style="display:none;" class="spinner"></span>
+      </button>
+    </form>
+
+    <div class="divider">or sign up with</div>
+
+    <button class="btn-oauth">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Log in</a>
+    </div>
+  </div>
+
+<script src="../js/api.js"></script>
+<script src="../js/register.js"></script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results — StudyMind</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e8b84b'/><text y='.9em' font-size='70' x='15'>S</text></svg>" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    .results-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .results-left {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .score-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .score-ring-container {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 24px;
+    }
+
+    .score-ring-container svg {
+      transform: rotate(-90deg);
+      width: 100%; height: 100%;
+    }
+
+    .score-ring-bg   { fill: none; stroke: var(--border); stroke-width: 12; }
+    .score-ring-main {
+      fill: none;
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 471;
+      stroke-dashoffset: 471;
+      transition: stroke-dashoffset 1.8s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .score-ring-overlay {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .score-pct-big {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .score-grade-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .grade-a { background: var(--success-bg); color: var(--success); }
+    .grade-b { background: var(--accent-glow); color: var(--accent); }
+    .grade-c { background: var(--warning-bg); color: var(--warning); }
+    .grade-d { background: rgba(249,115,22,0.1); color: #f97316; }
+    .grade-f { background: var(--error-bg); color: var(--error); }
+
+    .score-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .score-breakdown-item { text-align: center; }
+    .score-breakdown-val { font-size: 1.6rem; font-weight: 700; display: block; }
+    .score-breakdown-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .score-time-info {
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-time-info span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .score-time-info svg.lucide { width: 14px; height: 14px; }
+
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: var(--bg-secondary);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+
+    .filter-tab {
+      padding: 7px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      border: none;
+      background: none;
+      transition: var(--transition);
+    }
+    .filter-tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+
+    .question-review-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .review-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .review-item.correct { border-left: 3px solid var(--success); }
+    .review-item.wrong   { border-left: 3px solid var(--error); }
+    .review-item.skipped { border-left: 3px solid var(--warning); }
+
+    .review-item-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+
+    .review-icon {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .review-icon svg.lucide { width: 16px; height: 16px; }
+    .review-item.correct .review-icon { background: var(--success-bg); color: var(--success); }
+    .review-item.wrong   .review-icon { background: var(--error-bg);   color: var(--error); }
+    .review-item.skipped .review-icon { background: var(--warning-bg); color: var(--warning); }
+
+    .review-question {
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .review-expand {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      transition: transform var(--transition);
+      display: flex;
+      align-items: center;
+    }
+    .review-expand svg.lucide { width: 16px; height: 16px; }
+
+    .review-item.open .review-expand { transform: rotate(180deg); }
+
+    .review-item-body {
+      display: none;
+      padding: 0 16px 14px 54px;
+      border-top: 1px solid var(--border);
+    }
+    .review-item.open .review-item-body { display: block; }
+
+    .review-answer-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 0.83rem;
+    }
+    .review-ans-label { color: var(--text-muted); font-weight: 600; min-width: 90px; flex-shrink: 0; }
+    .review-ans-value { color: var(--text-secondary); }
+    .review-ans-value.right { color: var(--success); }
+    .review-ans-value.wrong { color: var(--error); }
+
+    .review-explanation {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: rgba(99,102,241,0.06);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      .results-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ─── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i data-lucide="brain"></i></div>
+      <span class="logo-text">StudyMind</span>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>Dashboard</a>
+      <a href="upload.html" class="nav-item"><span class="nav-icon"><i data-lucide="upload"></i></span>Upload</a>
+      <a href="quiz.html" class="nav-item"><span class="nav-icon"><i data-lucide="brain"></i></span>Quiz</a>
+      <a href="flashcards.html" class="nav-item"><span class="nav-icon"><i data-lucide="layers"></i></span>Flashcards</a>
+      <a href="results.html" class="nav-item active"><span class="nav-icon"><i data-lucide="bar-chart-2"></i></span>Results</a>
+      <a href="profile.html" class="nav-item"><span class="nav-icon"><i data-lucide="user"></i></span>Profile</a>
+      <a href="#" class="nav-item" onclick="apiLogout().catch(()=>{}).finally(()=>{ localStorage.clear(); window.location.href='login.html'; }); return false;"><span class="nav-icon"><i data-lucide="log-out"></i></span>Logout</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="profile.html" class="user-profile">
+        <div class="user-avatar sidebar-avatar"></div>
+        <div class="user-info">
+          <div class="user-name sidebar-username"></div>
+          <div class="user-role sidebar-email">Free Plan</div>
+        </div>
+        <span class="user-menu-icon"><i data-lucide="more-horizontal"></i></span>
+      </a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ─── Main ─────────────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+        <div>
+          <div class="topbar-title">Results</div>
+          <div class="breadcrumb">
+            <span>StudyMind</span><span class="sep">/</span><span class="current">Results</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="profile.html" class="topbar-user">
+          <div class="user-avatar topbar-avatar" style="width:28px;height:28px;font-size:0.72rem;"></div>
+          <span class="topbar-username" style="font-size:0.85rem;font-weight:600;"></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1>Quiz Results</h1>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="quiz.html" class="btn btn-primary"><i data-lucide="rotate-ccw"></i> Retry Quiz</a>
+          <a href="upload.html" class="btn btn-secondary">+ New Quiz</a>
+        </div>
+      </div>
+
+      <div class="results-grid">
+
+        <!-- Left Column: Score + History -->
+        <div class="results-left">
+
+          <!-- Score Circle Card -->
+          <div class="score-card">
+            <div class="score-ring-container">
+              <svg viewBox="0 0 160 160">
+                <circle class="score-ring-bg" cx="80" cy="80" r="65" />
+                <circle class="score-ring-main" id="scoreRing" cx="80" cy="80" r="65"
+                  stroke="var(--success)" />
+              </svg>
+              <div class="score-ring-overlay">
+                <span class="score-pct-big" id="scorePct">0%</span>
+                <div class="score-grade-big grade-a" id="scoreGrade">A</div>
+              </div>
+            </div>
+
+            <h3 style="font-family:var(--font-sans);font-size:1.15rem;margin-bottom:4px;" id="scoreTitle">Excellent Work!</h3>
+            <p style="font-size:0.85rem;" id="resultDescription">You answered 9 out of 10 questions correctly.</p>
+
+            <div class="score-breakdown">
+              <div class="score-breakdown-item">
+                <span class="score-breakdown-val" id="resultCorrect" style="color:var(--success);">9</span>
+                <span class="score-breakdown-lbl">Correct</span>
+              </div>
+              <div class="score-breakdown-item">
+                <span class="score-breakdown-val" id="resultWrong" style="color:var(--error);">1</span>
+                <span class="score-breakdown-lbl">Wrong</span>
+              </div>
+              <div class="score-breakdown-item">
+                <span class="score-breakdown-val" id="resultSkipped" style="color:var(--text-muted);">0</span>
+                <span class="score-breakdown-lbl">Skipped</span>
+              </div>
+            </div>
+
+            <div class="score-time-info">
+              <span id="resultTime"><i data-lucide="clock"></i> Time: 1m 42s</span>
+              <span id="resultAvgTime"><i data-lucide="bar-chart-2"></i> Avg per Q: 10.2s</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Question Review -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Question Review</span>
+              <span style="font-size:0.82rem;color:var(--text-muted);">10 questions</span>
+            </div>
+            <div class="card-body">
+
+              <!-- Filter Tabs -->
+              <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterReview('all', this)">All (10)</button>
+                <button class="filter-tab" onclick="filterReview('correct', this)">Correct (9)</button>
+                <button class="filter-tab" onclick="filterReview('wrong', this)">Wrong (1)</button>
+              </div>
+
+              <div class="question-review-list" id="reviewList"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/results.js"></script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload — StudyMind</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e8b84b'/><text y='.9em' font-size='70' x='15'>S</text></svg>" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    .generate-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .generate-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .option-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .option-toggle.active {
+      border-color: var(--accent);
+      background: var(--accent-glow-sm);
+    }
+
+    .option-toggle-label { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+    .option-toggle-icon  { display: flex; align-items: center; }
+    .option-toggle-icon svg.lucide { width: 18px; height: 18px; }
+
+    .toggle-switch {
+      position: relative;
+      width: 40px; height: 22px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 22px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+    input:checked + .toggle-slider { background: var(--accent); }
+    input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    .diff-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .diff-btn   { flex: 1; min-width: 60px; }
+
+    .qtype-group { display: flex; flex-direction: column; gap: 6px; }
+    .qtype-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      user-select: none;
+    }
+    .qtype-option input[type=radio] { display: none; }
+    .qtype-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-glow-sm);
+      color: var(--text-primary);
+    }
+    .qtype-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .qtype-option.selected .qtype-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .progress-upload { margin: 20px 0; }
+    .progress-upload-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .generation-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .gen-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .gen-step.active { color: var(--text-primary); }
+    .gen-step.done   { color: var(--success); }
+
+    .gen-step-icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .gen-step.active .gen-step-icon { border-color: var(--accent); color: var(--accent); }
+    .gen-step.done   .gen-step-icon { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+
+    .generating-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #generatingPanel { display: none; }
+    #successPanel    { display: none; }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition);
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ─── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i data-lucide="brain"></i></div>
+      <span class="logo-text">StudyMind</span>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>Dashboard</a>
+      <a href="upload.html" class="nav-item active"><span class="nav-icon"><i data-lucide="upload"></i></span>Upload</a>
+      <a href="quiz.html" class="nav-item"><span class="nav-icon"><i data-lucide="brain"></i></span>Quiz</a>
+      <a href="flashcards.html" class="nav-item"><span class="nav-icon"><i data-lucide="layers"></i></span>Flashcards</a>
+      <a href="results.html" class="nav-item"><span class="nav-icon"><i data-lucide="bar-chart-2"></i></span>Results</a>
+      <a href="profile.html" class="nav-item"><span class="nav-icon"><i data-lucide="user"></i></span>Profile</a>
+      <a href="#" class="nav-item" onclick="apiLogout().catch(()=>{}).finally(()=>{ localStorage.clear(); window.location.href='login.html'; }); return false;"><span class="nav-icon"><i data-lucide="log-out"></i></span>Logout</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="profile.html" class="user-profile">
+        <div class="user-avatar sidebar-avatar"></div>
+        <div class="user-info">
+          <div class="user-name sidebar-username"></div>
+          <div class="user-role sidebar-email">Free Plan</div>
+        </div>
+        <span class="user-menu-icon"><i data-lucide="more-horizontal"></i></span>
+      </a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ─── Main ─────────────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+        <div>
+          <div class="topbar-title">Upload Document</div>
+          <div class="breadcrumb">
+            <span>StudyMind</span><span class="sep">/</span><span class="current">Upload</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="profile.html" class="topbar-user">
+          <div class="user-avatar topbar-avatar" style="width:28px;height:28px;font-size:0.72rem;"></div>
+          <span class="topbar-username" style="font-size:0.85rem;font-weight:600;"></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <h1>Upload Study Material</h1>
+        <p>Upload your notes, textbooks, or any document and let AI generate quizzes for you.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:24px;">
+
+        <!-- Left: Upload Zone -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Upload Files</span>
+              <span style="font-size:0.8rem;color:var(--text-muted);">Max 20 MB per file</span>
+            </div>
+            <div class="card-body">
+              <div class="upload-zone" id="uploadZone">
+                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.pptx,.txt" style="display:none;" />
+                <div class="upload-icon"><i data-lucide="upload"></i></div>
+                <h3>Drag &amp; drop your file here</h3>
+                <p>or click to browse from your computer</p>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('fileInput').click()">
+                  Browse Files
+                </button>
+                <div class="upload-supported" style="margin-top:16px;">
+                  <span class="upload-tag">PDF</span>
+                  <span class="upload-tag">DOCX</span>
+                  <span class="upload-tag">PPTX</span>
+                  <span class="upload-tag">TXT</span>
+                </div>
+              </div>
+
+              <div id="fileList" class="file-preview-list" style="margin-top:16px;display:none;"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Generation Options -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <!-- Generate Options -->
+          <div class="generate-section" id="generateSection">
+            <h3 style="font-family:var(--font-sans);font-size:0.95rem;font-weight:700;margin-bottom:6px;">Quiz Settings</h3>
+            <p style="font-size:0.82rem;margin-bottom:20px;color:var(--text-secondary);">Configure how AI generates your quiz.</p>
+
+            <!-- Number of Questions -->
+            <div class="form-group">
+              <label class="form-label">Number of Questions</label>
+              <select class="form-select" id="questionCount">
+                <option value="5">5 questions</option>
+                <option value="10" selected>10 questions</option>
+                <option value="20">20 questions</option>
+                <option value="30">30 questions</option>
+                <option value="50">50 questions</option>
+              </select>
+            </div>
+
+            <!-- Difficulty -->
+            <div class="form-group">
+              <label class="form-label">Difficulty Level</label>
+              <div class="diff-group">
+                <button class="btn btn-secondary btn-sm diff-btn" id="diffEasy"   onclick="setDiff('Easy')">Easy</button>
+                <button class="btn btn-secondary btn-sm diff-btn" id="diffMedium" onclick="setDiff('Medium')">Medium</button>
+                <button class="btn btn-secondary btn-sm diff-btn" id="diffHard"   onclick="setDiff('Hard')">Hard</button>
+                <button class="btn btn-primary  btn-sm diff-btn" id="diffMixed"  onclick="setDiff('Mixed')">Mixed</button>
+              </div>
+            </div>
+
+            <!-- Question Types -->
+            <div class="form-group">
+              <label class="form-label">Question Types</label>
+              <div class="qtype-group" id="qtypeGroup">
+                <label class="qtype-option" onclick="setQType('Mixed')">
+                  <input type="radio" name="qtype" value="Mixed" checked />
+                  <div class="qtype-dot"></div>
+                  Mixed (MCQ + True/False + Short Answer)
+                </label>
+                <label class="qtype-option" onclick="setQType('MCQ Only')">
+                  <input type="radio" name="qtype" value="MCQ Only" />
+                  <div class="qtype-dot"></div>
+                  Multiple Choice Only
+                </label>
+                <label class="qtype-option" onclick="setQType('True/False')">
+                  <input type="radio" name="qtype" value="True/False" />
+                  <div class="qtype-dot"></div>
+                  True / False Only
+                </label>
+                <label class="qtype-option" onclick="setQType('Short Answer')">
+                  <input type="radio" name="qtype" value="Short Answer" />
+                  <div class="qtype-dot"></div>
+                  Short Answer Only
+                </label>
+              </div>
+            </div>
+
+            <!-- Focus Topic (optional) -->
+            <div class="form-group" style="margin-bottom:24px;">
+              <label class="form-label" for="focusTopic">
+                Focus Topic
+                <span style="font-size:0.75rem;color:var(--text-muted);font-weight:400;margin-left:6px;">(optional)</span>
+              </label>
+              <input
+                type="text"
+                id="focusTopic"
+                class="form-input"
+                placeholder="e.g. Chapter 3, photosynthesis, WWII causes…"
+              />
+            </div>
+
+            <button class="btn btn-primary btn-lg btn-full" id="generateBtn" onclick="startGeneration()">
+              <i data-lucide="brain"></i> Generate with AI
+            </button>
+          </div>
+
+          <!-- Generating Panel -->
+          <div class="card" id="generatingPanel">
+            <div class="card-head">
+              <span class="card-title">Generating Quiz</span>
+              <div class="generating-spinner"></div>
+            </div>
+            <div class="card-body">
+              <div class="progress-upload">
+                <div class="progress-upload-header">
+                  <span>Progress</span>
+                  <span id="progressPct">0%</span>
+                </div>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill" id="progressBar" style="width:0%;"></div>
+                </div>
+              </div>
+              <div class="generation-steps">
+                <div class="gen-step" id="step1">
+                  <div class="gen-step-icon">1</div>
+                  <span>Uploading &amp; reading document…</span>
+                </div>
+                <div class="gen-step" id="step2">
+                  <div class="gen-step-icon">2</div>
+                  <span>Extracting text content…</span>
+                </div>
+                <div class="gen-step" id="step3">
+                  <div class="gen-step-icon">3</div>
+                  <span>Claude AI generating questions…</span>
+                </div>
+                <div class="gen-step" id="step4">
+                  <div class="gen-step-icon">4</div>
+                  <span>Processing &amp; saving quiz…</span>
+                </div>
+                <div class="gen-step" id="step5">
+                  <div class="gen-step-icon">5</div>
+                  <span>Finalising…</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Success Panel -->
+          <div class="card" id="successPanel">
+            <div class="card-body" style="text-align:center;padding:36px;">
+              <div style="width:60px;height:60px;background:var(--success-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <i data-lucide="check-circle" style="width:28px;height:28px;color:var(--success);"></i>
+              </div>
+              <h3 style="font-family:var(--font-sans);font-size:1.1rem;margin-bottom:8px;color:var(--success);">Quiz Ready!</h3>
+              <p style="font-size:0.88rem;margin-bottom:8px;" id="successDetails"></p>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:24px;">Your quiz has been generated and saved.</p>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="quiz.html" class="btn btn-primary">Start Quiz <i data-lucide="arrow-right"></i></a>
+                <button class="btn btn-secondary" onclick="resetUploadForm()">Upload Another</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/upload.js"></script>
+</body>
+</html>
